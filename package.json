@@ -8,11 +8,11 @@
     "server"
   ],
   "scripts": {
-    "dev": "nodemon server/src/server.js",
-    "start": "node server/src/server.js",
-    "seed": "node scripts/seedUsers.js",
-    "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand"
-  },
+  "dev": "nodemon src/server.js",
+  "start": "node src/server.js",
+  "seed": "node scripts/seedUsers.js",
+  "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -41,11 +41,6 @@
     "web-push": "^4.0.0",
     "xss": "^1.0.17"
   },
-  "jest": {
-  "testEnvironment": "node",
-  "transform": {},
-  "testMatch": ["**/tests/**/*.test.js"]
-},
   "devDependencies": {
     "eslint": "^10.14.0",
     "jest": "^30.5.2",
