@@ -1,0 +1,122 @@
+import path from 'node:path';
+import { ApiError } from '../../utils/APIError.js';
+import { logger } from '../../config/logger.js';
+import { parsePagination, paginated } from '../../utils/pagination.js';
+import { scanBuffer } from '../../services/antivirus.js';
+import { saveResumeFile, deleteResumeFile, resumePath, resumeExists } from '../../services/storage.js';
+import { StudentProfile } from './students.model.js';
+
+const MIME = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+function detectType(buffer) {
+  if (buffer.length > 5 && buffer.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf';
+  const isZip = buffer.length > 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04;
+  if (isZip && buffer.includes('word/')) return 'docx';
+  return null;
+}
+
+const safeName = (name) => path.basename(name).replace(/[^\w.\- ]/g, '_').slice(0, 100);
+
+export const getMyProfile = (userId) => StudentProfile.findOne({ userId });
+
+export async function saveProfile(userId, data) {
+    const existing = await StudentProfile.findOne({ userId });
+    const update = { ...data };
+
+    // Changing verified details means the coordinator must verify again
+    if (existing && existing.verification.status === 'verified') {
+        const changed = ['studentId', 'cgpa', 'backlogs', 'department', 'program', 'batch'].some(
+            (k) => data[k] !== undefined && String(data[k]).toUpperCase() !== String(existing[k]).toUpperCase()
+        );
+    if (changed) update.verification = { status: 'pending' };
+  }
+
+    try {
+        return await StudentProfile.findOneAndUpdate(
+            { userId },
+            { $set: update },
+            { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+        );
+    } catch (err) {
+        if (err.code === 11000 && err.keyPattern?.studentId) {
+        throw ApiError.conflict('This student ID is already registered');
+        }
+        throw err;
+    }
+}
+
+export async function saveResume(userId, file) {
+    if (!file) throw ApiError.badRequest('Attach a PDF or DOCX file in the "resume" field');
+
+    const ext = detectType(file.buffer);
+    if (!ext) throw ApiError.validation('The file is not a valid PDF or DOCX document');
+    if (path.extname(file.originalname).toLowerCase() !== `.${ext}`) {
+        throw ApiError.validation('The file extension does not match its content');
+    }
+
+    const profile = await StudentProfile.findOne({ userId });
+    if (!profile) throw ApiError.badRequest('Complete your profile before uploading a resume');
+
+    let scan;
+    try {
+        scan = await scanBuffer(file.buffer);
+    } catch (err) {
+        logger.error({ err }, 'Virus scan failed');
+        throw new ApiError(503, 'The file could not be scanned right now, please try again', { code: 'SCAN_UNAVAILABLE' });
+    }
+    if (scan.status === 'infected') {
+        logger.warn({ userId, signature: scan.signature }, 'Infected upload rejected');
+        throw ApiError.validation('The file was rejected because it contains a virus', { code: 'FILE_INFECTED' });
+    }
+
+    const oldKey = profile.resume?.key;
+    profile.resume = {
+        key: await saveResumeFile(file.buffer, ext),
+        originalName: safeName(file.originalname),
+        mime: MIME[ext],
+        size: file.size,
+        scanStatus: scan.status,
+        uploadedAt: new Date(),
+    };
+    await profile.save();
+    if (oldKey) await deleteResumeFile(oldKey);
+
+    return profile;
+}
+
+export async function getResume(profile) {
+    if (!profile?.resume?.key || !(await resumeExists(profile.resume.key))) {
+        throw ApiError.notFound('No resume has been uploaded');
+    }
+    return { filePath: resumePath(profile.resume.key), mime: profile.resume.mime, name: profile.resume.originalName };
+}
+
+export async function listStudents(query) {
+    const { page, limit, skip } = parsePagination(query);
+    const filter = {};
+    if (query.verification) filter['verification.status'] = query.verification;
+    for (const key of ['department', 'program', 'batch', 'placementStatus']) {
+        if (query[key] !== undefined) filter[key] = query[key];
+    }
+
+    const [items, total] = await Promise.all([
+        StudentProfile.find(filter).populate('userId', 'name email').sort({ createdAt: -1 }).skip(skip).limit(limit),
+        StudentProfile.countDocuments(filter),
+    ]);
+    return paginated(items, total, { page, limit });
+}
+
+export async function getStudent(id) {
+    const profile = await StudentProfile.findById(id).populate('userId', 'name email');
+    if (!profile) throw ApiError.notFound('Student not found');
+    return profile;
+}
+
+export async function setPlacementStatus(id, { placementStatus }) {
+    const profile = await StudentProfile.findByIdAndUpdate(id, { $set: { placementStatus } }, { new: true });
+    if (!profile) throw ApiError.notFound('Student not found');
+    return profile;
+}
