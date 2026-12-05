@@ -1,0 +1,47 @@
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import * as service from './students.service.js';
+
+function sendResume(res, next, { filePath, mime, name }) {
+    res.type(mime);
+    res.set('Content-Disposition', `inline; filename="${name}"`);
+    res.sendFile(filePath, (err) => err && next(err));
+}
+
+export const getMe = asyncHandler(async (req, res) => {
+    const profile = await service.getMyProfile(req.user.id);
+    res.json({ data: { profile } });
+});
+
+export const putMe = asyncHandler(async (req, res) => {
+    const profile = await service.getMyProfile(req.user.id, req.valid.body);
+    res.json({ data: { profile } });
+})
+
+export const postResume = asyncHandler(async (req, res) => {
+    const profile = await service.saveResume(req.user.id, req.file);
+    res.json({ data: { profile } });
+});
+
+export const getMyResume = asyncHandler(async (req, res, next) => {
+    const profile = await service.getMyProfile(req.user.id);
+    sendResume(res, next, await service.getResumeInfo(profile));
+});
+
+export const list = asyncHandler(async (req, res) => {
+    res.json(await service.listStudents(req.valid.query));
+});
+
+export const getOne = asyncHandler(async (req, res) => {
+    const profile = await service.getStudent(req.valid.params.id);
+    res.json({ data: { profile } });
+});
+
+export const getOneResume = asyncHandler(async (req, res, next) => {
+    const profile = await service.getStudent(req.valid.params.id);
+    sendResume(res, next, await service.getResumeInfo(profile));
+});
+
+export const setPlacementStatus = asyncHandler(async (req, res) => {
+    const profile = await service.setPlacementStatus(req.valid.params.id, req.valid.body);
+    res.json({ data: { profile } });
+});
