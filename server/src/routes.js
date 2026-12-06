@@ -7,7 +7,7 @@ import jobRoutes from './modules/jobs/jobs.routes.js';
 import interviewRoutes from './modules/interviews/interviews.routes.js';
 import applicationRoutes from './modules/applications/applications.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
-
+import eligibilityRoutes from './modules/eligibility/eligibility.routes.js';
 const router = Router();
 
 router.use('/auth', authRoutes);
@@ -18,6 +18,7 @@ router.use('/jobs', jobRoutes);
 router.use('/interviews', interviewRoutes);
 router.use('/applications', applicationRoutes);
 router.use('/admin', adminRoutes);
+router.use('/eligibility', eligibilityRoutes);
 // For later we hav to do this:
 // router.use('/students', ...), router.use('/jobs', ...), etc...
 
