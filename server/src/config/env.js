@@ -54,6 +54,9 @@ const config = {
     BCRYPT_COST: toNumber('BCRYPT_COST', 12),
 
     CLIENT_URL: e.CLIENT_URL || 'http://localhost:5173',
+    UPLOAD_DIR: e.UPLOAD_DIR || 'uploads',
+    CLAMAV_HOST: e.CLAMAV_HOST,
+    CLAMAV_PORT: toNumber('CLAMAV_PORT', 3310),
 
     SMTP_HOST: e.SMTP_HOST,
     SMTP_PORT: e.SMTP_PORT ? toNumber('SMTP_PORT') : undefined,

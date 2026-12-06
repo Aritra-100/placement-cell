@@ -11,7 +11,7 @@ router.use('/auth', authRoutes);
 router.use('/recruiters', recruiterRoutes);
 router.use('/company', companyRoutes);
 router.use('/students', studentRoutes);
-// router.use('/jobs', jobRoutes);
+router.use('/jobs', jobRoutes);
 // For later we hav to do this:
 // router.use('/students', ...), router.use('/jobs', ...), etc...
 

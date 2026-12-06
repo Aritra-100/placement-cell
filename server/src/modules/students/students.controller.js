@@ -13,9 +13,15 @@ export const getMe = asyncHandler(async (req, res) => {
 });
 
 export const putMe = asyncHandler(async (req, res) => {
-    const profile = await service.getMyProfile(req.user.id, req.valid.body);
-    res.json({ data: { profile } });
-})
+    const profile = await service.saveProfile(
+        req.user.id,
+        req.valid.body
+    );
+
+    res.status(200).json({
+        data: { profile }
+    });
+});
 
 export const postResume = asyncHandler(async (req, res) => {
     const profile = await service.saveResume(req.user.id, req.file);

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { env } from '../config/env.js';
 
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const RESUME_DIR = path.resolve(SERVER_ROOT, env.UPLOAD_DIR, 'resumes');
+const RESUME_DIR = path.resolve(SERVER_ROOT, env.UPLOAD_DIR || 'uploads', 'resumes');
 
 export async function saveResumeFile(buffer, ext) {
   await fs.mkdir(RESUME_DIR, { recursive: true });
