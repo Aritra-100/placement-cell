@@ -5,6 +5,8 @@ import companyRoutes from './modules/recruiters/company.routes.js';
 import studentRoutes from './modules/students/students.routes.js';
 import jobRoutes from './modules/jobs/jobs.routes.js';
 import interviewRoutes from './modules/interviews/interviews.routes.js';
+import applicationRoutes from './modules/applications/applications.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 
 const router = Router();
 
@@ -14,6 +16,8 @@ router.use('/company', companyRoutes);
 router.use('/students', studentRoutes);
 router.use('/jobs', jobRoutes);
 router.use('/interviews', interviewRoutes);
+router.use('/applications', applicationRoutes);
+router.use('/admin', adminRoutes);
 // For later we hav to do this:
 // router.use('/students', ...), router.use('/jobs', ...), etc...
 
