@@ -29,3 +29,5 @@ bugSchema.set('toJSON', {
         return ret;
     },
 });
+
+export const Bug = mongoose.model('Bug', bugSchema);
