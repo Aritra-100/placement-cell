@@ -1,13 +1,16 @@
 import React from 'react'
+import {
+    Link
+} from "react-router-dom";
 
 const Navbar = () => {
   return (
     <div>
       <nav className="navbar md:navbar-expand bg-1">
   <div className="container-fluid">
-    <a className="navbar-brand" href="#">
+    <Link className="navbar-brand" to="/">
         <img src="/campus_logo.png" height="40"/>
-    </a>
+    </Link>
     <button className="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarDrawer" aria-controls="navbarDrawer" aria-label="Toggle navigation">
       <span className="navbar-toggler-icon" aria-hidden="true"></span>
     </button>
@@ -19,10 +22,10 @@ const Navbar = () => {
       <div className="drawer-body mb-2 md:mb-0">
         <ul className="nav navbar-nav me-auto">
           <li className="nav-item">
-            <a className="nav-link active" aria-current="page" href="#">Home</a>
+            <Link className="nav-link active" aria-current="page" to="/">Home</Link>
           </li>
           <li className="nav-item">
-            <a className="nav-link" href="#">Link</a>
+            <Link className="nav-link" to="/about">About</Link>
           </li>
         </ul>
         

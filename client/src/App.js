@@ -2,17 +2,25 @@
 import './App.css';
 import {
     BrowserRouter as Router,
-    Switch,
+    Routes,
     Route,
     Link
 } from "react-router-dom";
 import Navbar from './components/Navbar';
+import Homepage from './components/Homepage';
+import About from './components/About';
 
 function App() {
   return (
     <>
-      <Navbar/>
-      <h1>This is my react app</h1>
+      <Router>
+        <Navbar/>
+        <Homepage />
+        <Routes>
+          <Route path="/" element={<Homepage />} />
+          <Route path="/about" element={<About />} />
+        </Routes>
+      </Router>
     </>
   );
 }
