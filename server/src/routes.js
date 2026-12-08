@@ -12,6 +12,8 @@ import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import announcementRoutes from './modules/anouncements/announcements.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
 import bugRoutes from './modules/bugs/bugs.routes.js';
+import notificationRoutes from './modules/notifications/notifications.routes.js';
+import shortlistRoutes from './modules/shortlist/shortlist.routes.js';
 
 const router = Router();
 
@@ -28,6 +30,8 @@ router.use('/analytics', analyticsRoutes);
 router.use('/announcements', announcementRoutes);
 router.use('/audit', auditRoutes); 
 router.use('/bugs', bugRoutes); 
+router.use('/notifications', notificationRoutes);
+router.use('/shortlist', shortlistRoutes);
 // For later we hav to do this:
 // router.use('/students', ...), router.use('/jobs', ...), etc...
 
