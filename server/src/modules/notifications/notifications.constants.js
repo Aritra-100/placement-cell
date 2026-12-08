@@ -1,0 +1,2 @@
+export const NOTIFICATION_TYPES = ['application', 'interview', 'job', 'company', 'announcement', 'general'];
+export const RELATED_TYPES = ['Application', 'Interview', 'Job', 'Company', 'Announcement'];

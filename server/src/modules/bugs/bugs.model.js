@@ -23,7 +23,7 @@ bugSchema.index({ status: 1, severity: 1, createdAt: -1 });
 
 bugSchema.set('toJSON', {
     transform: (doc, ret) => {
-        ret.id = ret_.id;
+        ret.id = ret._id;
         delete ret._id;
         delete ret.__v;
         return ret;
