@@ -11,8 +11,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node scripts/seedUsers.js",
-    "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand",
-    "both": "concurrently \"npm run start\" \"npm run dev\""
+    "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand"
   },
   "keywords": [],
   "author": "",
