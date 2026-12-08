@@ -25,7 +25,8 @@ router.use('/admin', adminRoutes);
 router.use('/eligibility', eligibilityRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/announcements', announcementRoutes);
-router.use('/audit', auditRoutes);
+router.use('/audit', auditRoutes); 
+ 
 // For later we hav to do this:
 // router.use('/students', ...), router.use('/jobs', ...), etc...
 
