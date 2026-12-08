@@ -10,6 +10,7 @@ import Navbar from './components/Navbar';
 import Homepage from './components/Homepage';
 import About from './components/About';
 import Login from './components/Login';
+import Register from './components/Register';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="/" element={<Homepage />} />
           <Route path="/about" element={<About />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
         </Routes>
       </Router>
     </>
