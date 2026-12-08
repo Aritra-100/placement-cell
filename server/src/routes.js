@@ -11,6 +11,7 @@ import eligibilityRoutes from './modules/eligibility/eligibility.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import announcementRoutes from './modules/anouncements/announcements.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
+import bugRoutes from './modules/bugs/bugs.routes.js';
 
 const router = Router();
 
@@ -26,7 +27,7 @@ router.use('/eligibility', eligibilityRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/announcements', announcementRoutes);
 router.use('/audit', auditRoutes); 
- 
+router.use('/bugs', bugRoutes); 
 // For later we hav to do this:
 // router.use('/students', ...), router.use('/jobs', ...), etc...
 
