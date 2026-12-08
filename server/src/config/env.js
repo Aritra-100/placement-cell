@@ -55,6 +55,14 @@ const config = {
 
     CLIENT_URL: e.CLIENT_URL || 'http://localhost:5173',
     UPLOAD_DIR: e.UPLOAD_DIR || 'uploads',
+    SMTP_HOST: e.SMTP_HOST,
+    SMTP_PORT: toNumber('SMTP_PORT', 587),
+    SMTP_USER: e.SMTP_USER,
+    SMTP_PASS: e.SMTP_PASS,
+    SMTP_FROM: e.SMTP_FROM,           // e.g. "Placement Cell <placement@college.edu>"
+    VAPID_PUBLIC_KEY: e.VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY: e.VAPID_PRIVATE_KEY,
+    VAPID_SUBJECT: e.VAPID_SUBJECT,   // e.g. mailto:placement@college.edu
     CLAMAV_HOST: e.CLAMAV_HOST,
     CLAMAV_PORT: toNumber('CLAMAV_PORT', 3310),
 
