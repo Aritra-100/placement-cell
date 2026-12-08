@@ -9,16 +9,17 @@ import {
 import Navbar from './components/Navbar';
 import Homepage from './components/Homepage';
 import About from './components/About';
+import Login from './components/Login';
 
 function App() {
   return (
     <>
       <Router>
         <Navbar/>
-        <Homepage />
         <Routes>
           <Route path="/" element={<Homepage />} />
           <Route path="/about" element={<About />} />
+          <Route path="/login" element={<Login />} />
         </Routes>
       </Router>
     </>
