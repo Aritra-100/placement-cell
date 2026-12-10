@@ -53,7 +53,7 @@ const config = {
 
     BCRYPT_COST: toNumber('BCRYPT_COST', 12),
 
-    CLIENT_URL: e.CLIENT_URL || 'http://localhost:5173',
+    CLIENT_URL: e.CLIENT_URL || 'http://localhost:3000',
     UPLOAD_DIR: e.UPLOAD_DIR || 'uploads',
     SMTP_HOST: e.SMTP_HOST,
     SMTP_PORT: toNumber('SMTP_PORT', 587),

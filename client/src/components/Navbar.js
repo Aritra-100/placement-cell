@@ -29,8 +29,8 @@ const Navbar = () => {
           </li>
         </ul>
         <form className='d-flex'>
-          <Link class="btn-solid theme-accent mx-2" to="/register" role="button">Register</Link>
-          <Link class="btn-solid theme-accent mx-2" to="/login" role="button">Login</Link>
+          <Link className="btn-solid theme-accent mx-2" to="/register" role="button">Register</Link>
+          <Link className="btn-solid theme-accent mx-2" to="/login" role="button">Login</Link>
         </form>
       </div>
     </dialog>
