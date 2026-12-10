@@ -1,4 +1,3 @@
-
 const BASE = '/api/v1'; 
 
 let accessToken = null; 
@@ -57,16 +56,17 @@ function buildUrl(path, query) {
   return BASE + path + (qs ? `?${qs}` : '');
 }
 
-async function request(method, path, { body, query, auth = true, retry = true } = {}) {
+async function request(method, path, { body, query, auth = true, retry = true, responseType } = {}) {
   const headers = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   const res = await fetch(buildUrl(path, query), {
     method,
     headers,
     credentials: 'include', 
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   if (res.status === 401 && auth && retry) {
@@ -77,8 +77,10 @@ async function request(method, path, { body, query, auth = true, retry = true } 
       onAuthFailure();
       throw new ApiError(401, 'SESSION_EXPIRED', 'Your session has expired. Please log in again.');
     }
-    return request(method, path, { body, query, auth, retry: false });
+    return request(method, path, { body, query, auth, retry: false, responseType });
   }
+
+  if (res.ok && responseType === 'blob') return res.blob(); // file downloads
 
   const data = await readJson(res);
   if (!res.ok) {
@@ -94,4 +96,5 @@ export const api = {
   put: (path, body, options) => request('PUT', path, { ...options, body }),
   patch: (path, body, options) => request('PATCH', path, { ...options, body }),
   delete: (path, options) => request('DELETE', path, options),
+  blob: (path, query) => request('GET', path, { query, responseType: 'blob' }),
 };
