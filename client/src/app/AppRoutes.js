@@ -5,6 +5,9 @@ import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
 import DashboardPlaceholder from '../layouts/DashboardPlaceholder';
+import AppLayout from '../layouts/AppLayout';
+import DashboardHome from '../layouts/DashboardHome';
+import StudentProfilePage from '../features/students/StudentProfilePage';
 
 export default function AppRoutes() {
   return (
@@ -14,9 +17,15 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      {/* pages that need a logged-in user */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardPlaceholder />} />
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardHome />} />
+
+          {/* studdent only */}
+          <Route element={<ProtectedRoute roles={['student']} />}>
+            <Route path="/student/profile" element={<StudentProfilePage />} />
+          </Route>
+        </Route>
       </Route>
     </Routes>
   );
