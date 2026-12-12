@@ -11,7 +11,7 @@ export async function listMyApplications(query) {
     return api.get('applications,mine', query);
 }
 
-export async function withdrawApplicaation(id) {
+export async function withdrawApplication(id) {
     const { data } = await api.post('applications/${id}/withdraw');
     return data.application;
 }
