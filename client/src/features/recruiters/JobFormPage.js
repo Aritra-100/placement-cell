@@ -4,7 +4,7 @@ import { createJob, updateJob } from './recruitersApi';
 import { getJob } from '../jobs/jobsApi';
 import { JOB_TYPE_LABELS } from '../jobs/jobHelpers';
 import { DEPARTMENTS, PROGRAMS } from '../students/studentConstants';
-import { errorStyle, readFormError } from '../auth/fromHelpers';
+import { errorStyle, readFormError } from '../auth/formHelpers';
 
 const EMPTY = {
   title: '', description: '', location: '', jobType: 'full_time',
