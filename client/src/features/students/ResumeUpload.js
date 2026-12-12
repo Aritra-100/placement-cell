@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { errorStyle, readFormError } from '../auth/fromHelpers';
+import { errorStyle, readFormError } from '../auth/formHelpers';
 import { MAX_RESUME_BYTES } from './studentConstants';
 import { downloadResume, uploadResume } from './studentsApi';
 

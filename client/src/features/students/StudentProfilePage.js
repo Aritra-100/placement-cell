@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { errorStyle, readFormError } from '../auth/fromHelpers';
+import { errorStyle, readFormError } from '../auth/formHelpers';
 import ResumeUpload from './ResumeUpload';
 import { DEPARTMENTS, PROGRAMS } from './studentConstants';
 import { getMyProfile, saveMyProfile } from './studentsApi';

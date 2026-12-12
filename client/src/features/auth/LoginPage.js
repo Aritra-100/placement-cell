@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from "./AuthContext";
-import { errorStyle, readFormError } from "./fromHelpers";
+import { errorStyle, readFormError } from "./formHelpers";
 
 export default function LoginPage() {
     const { user, loading, login } = useAuth();

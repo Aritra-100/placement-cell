@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import * as authApi from './authApi';
-import { errorStyle, readFormError } from './fromHelpers';
+import { errorStyle, readFormError } from './formHelpers';
 
 function checkForm({ name, email, password, confirm, role }) {
   const errors = {};
