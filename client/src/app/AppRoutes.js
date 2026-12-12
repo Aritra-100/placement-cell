@@ -4,26 +4,35 @@ import About from '../components/About';
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
-import DashboardPlaceholder from '../layouts/DashboardPlaceholder';
 import AppLayout from '../layouts/AppLayout';
 import DashboardHome from '../layouts/DashboardHome';
+import RootRedirect from './RootRedirect';
 import StudentProfilePage from '../features/students/StudentProfilePage';
+import JobsListPage from '../features/jobs/JobsListPage';
+import JobDetailPage from '../features/jobs/JobDetailPage';
+import MyApplicationsPage from '../features/applications/MyApplicationsPage';
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Homepage />} />
+      {/* opening the site: logged in -> dashboard, otherwise -> login */}
+      <Route path="/" element={<RootRedirect />} />
+      <Route path="/home" element={<Homepage />} />
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
+      {/* logged-in pages, all inside the sidebar layout */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardHome />} />
 
-          {/* studdent only */}
+          {/* student only */}
           <Route element={<ProtectedRoute roles={['student']} />}>
             <Route path="/student/profile" element={<StudentProfilePage />} />
+            <Route path="/student/jobs" element={<JobsListPage />} />
+            <Route path="/student/jobs/:id" element={<JobDetailPage />} />
+            <Route path="/student/applications" element={<MyApplicationsPage />} />
           </Route>
         </Route>
       </Route>

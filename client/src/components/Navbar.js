@@ -29,7 +29,7 @@ const Navbar = () => {
             <div className="drawer-body mb-2 md:mb-0">
               <ul className="nav navbar-nav me-auto">
                 <li className="nav-item">
-                  <Link className="nav-link active" aria-current="page" to="/">Home</Link>
+                  <Link className="nav-link active" aria-current="page" to="/home">Home</Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link" to="/about">About</Link>
