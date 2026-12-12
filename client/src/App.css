@@ -1,0 +1,118 @@
+/* Site colours: blue + light yellow, red buttons.
+   Change a colour here and the whole website follows. */
+:root {
+  --blue-900: #0b2a6b;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-200: #bfdbfe;
+  --blue-50: #eff6ff;
+  --yellow-100: #fff9d6;
+  --yellow-200: #fff1a8;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+  --text: #0f1b3d;
+}
+
+body {
+  background: var(--yellow-100);
+  color: var(--text);
+}
+
+/* top bar */
+nav.navbar,
+.navbar {
+  background: var(--blue-700) !important;
+  color: #fff;
+}
+.navbar .nav-link,
+.navbar .navbar-brand,
+.navbar span {
+  color: #fff !important;
+}
+.navbar .nav-link:hover {
+  color: var(--yellow-200) !important;
+}
+
+/* links */
+a { color: var(--blue-700); }
+a:hover { color: var(--blue-900); }
+
+/* buttons: every button is red (the menu/close icons are left alone) */
+button:not(.btn-close):not(.navbar-toggler):not(.btn-icon),
+.btn-solid,
+input[type='submit'],
+a[role='button'] {
+  background: var(--red-600) !important;
+  color: #fff !important;
+  border: 1px solid var(--red-600) !important;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:not(.btn-close):not(.navbar-toggler):not(.btn-icon):hover:not(:disabled),
+.btn-solid:hover,
+input[type='submit']:hover,
+a[role='button']:hover {
+  background: var(--red-700) !important;
+  border-color: var(--red-700) !important;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* form fields */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea,
+.form-control {
+  background: #fff;
+  border: 1px solid var(--blue-200);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text);
+}
+input:focus,
+select:focus,
+textarea:focus,
+.form-control:focus {
+  outline: 2px solid var(--blue-600);
+  outline-offset: 1px;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--blue-700);
+}
+
+/* the logged-in layout */
+.app-sidebar {
+  background: var(--blue-50);
+  border-right: 1px solid var(--blue-200);
+}
+.app-sidebar .side-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--blue-900);
+  margin-bottom: 2px;
+}
+.app-sidebar .side-link:hover {
+  background: var(--blue-200);
+}
+.app-sidebar .side-link.active {
+  background: var(--blue-700);
+  color: #fff;
+  font-weight: 600;
+}
+.app-role {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--blue-700);
+  margin-bottom: 8px;
+}
+
+h1, h2, h3, h4, h5 { color: var(--blue-900); }
