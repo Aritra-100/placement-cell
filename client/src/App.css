@@ -18,6 +18,19 @@ body {
   color: var(--text);
 }
 
+/* page text: dark midnight blue so it is easy to read on the light yellow
+   (form labels were almost invisible before) */
+p, li, td, th, small, dt, dd, legend, label, .form-label, .form-text, .form-check-label {
+  color: var(--text) !important;
+}
+.navbar p, .navbar li, .navbar label {
+  color: #fff !important;
+}
+::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
 /* top bar */
 nav.navbar,
 .navbar {

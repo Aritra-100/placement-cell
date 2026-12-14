@@ -8,7 +8,7 @@ export async function applyToJob(jobId, coverLetter) {
 }
 
 export async function listMyApplications(query) {
-    return api.get('applications,mine', query);
+    return api.get('/applications/mine', query);
 }
 
 export async function withdrawApplication(id) {

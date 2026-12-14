@@ -15,6 +15,10 @@ import RecruiterProfilePage from '../features/recruiters/RecruiterProfilePage';
 import RecruiterJobsPage from '../features/recruiters/RecruiterJobsPage';
 import JobFormPage from '../features/recruiters/JobFormPage';
 import ApplicantsPage from '../features/recruiters/ApplicantsPage';
+import StudentsListPage from '../features/coordinator/StudentsListPage';
+import StudentDetailPage from '../features/coordinator/StudentDetailPage';
+import CompaniesReviewPage from '../features/coordinator/CompaniesReviewPage';
+import JobsReviewPage from '../features/coordinator/JobsReviewPage';
 
 export default function AppRoutes() {
   return (
@@ -46,6 +50,14 @@ export default function AppRoutes() {
             <Route path="/recruiter/jobs/new" element={<JobFormPage />} />
             <Route path="/recruiter/jobs/:id/edit" element={<JobFormPage />} />
             <Route path="/recruiter/jobs/:id/applicants" element={<ApplicantsPage />} />
+          </Route>
+
+          {/* coordinator only */}
+          <Route element={<ProtectedRoute roles={['coordinator']} />}>
+            <Route path="/coordinator/students" element={<StudentsListPage />} />
+            <Route path="/coordinator/students/:id" element={<StudentDetailPage />} />
+            <Route path="/coordinator/companies" element={<CompaniesReviewPage />} />
+            <Route path="/coordinator/jobs" element={<JobsReviewPage />} />
           </Route>
         </Route>
       </Route>

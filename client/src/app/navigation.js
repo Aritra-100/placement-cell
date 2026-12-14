@@ -11,6 +11,11 @@ export const NAV_ITEMS = {
     { to: '/recruiter/profile', label: 'Company profile' },
     { to: '/recruiter/jobs', label: 'My jobs' },
   ],
-  coordinator: [{ to: '/dashboard', label: 'Dashboard' }],
+  coordinator: [
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/coordinator/students', label: 'Students' },
+    { to: '/coordinator/companies', label: 'Companies' },
+    { to: '/coordinator/jobs', label: 'Jobs' },
+  ],
   dev: [{ to: '/dashboard', label: 'Dashboard' }],
 };
