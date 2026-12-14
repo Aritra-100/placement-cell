@@ -44,7 +44,7 @@ export const getOne = asyncHandler(async (req, res) => {
 
 export const getOneResume = asyncHandler(async (req, res, next) => {
     const profile = await service.getStudent(req.valid.params.id);
-    sendResume(res, next, await service.getResumeInfo(profile));
+    sendResume(res, next, await service.getResume(profile));
 });
 
 export const setPlacementStatus = asyncHandler(async (req, res) => {
