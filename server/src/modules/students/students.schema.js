@@ -37,3 +37,8 @@ export const listQuerySchema = {
 export const placementStatusSchema = {
   placementStatus: { type: 'string', required: true, enum: ['not_placed', 'placed', 'ineligible'] },
 };
+
+export const verificationSchema = {
+  status: { type: 'string', required: true, enum: ['verified', 'rejected'] },
+  remarks: { type: 'string', maxLength: 300 },
+};

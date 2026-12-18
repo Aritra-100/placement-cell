@@ -87,7 +87,7 @@ export async function saveResume(userId, file) {
     return profile;
 }
 
-export async function getResume(profile) {
+export async function getResumeInfo(profile) {
     if (!profile?.resume?.key || !(await resumeExists(profile.resume.key))) {
         throw ApiError.notFound('No resume has been uploaded');
     }
@@ -117,6 +117,23 @@ export async function getStudent(id) {
 
 export async function setPlacementStatus(id, { placementStatus }) {
     const profile = await StudentProfile.findByIdAndUpdate(id, { $set: { placementStatus } }, { new: true });
+    if (!profile) throw ApiError.notFound('Student not found');
+    return profile;
+}
+
+
+// Coordinator checks the student's details and marks the profile verified or rejected.
+export async function setVerification(id, reviewerId, { status, remarks }) {
+    if (status === 'rejected' && !remarks) {
+        throw ApiError.validation('Validation failed', {
+            details: [{ field: 'remarks', message: 'remarks are required when rejecting a profile' }],
+        });
+    }
+    const profile = await StudentProfile.findByIdAndUpdate(
+        id,
+        { $set: { verification: { status, remarks: remarks || undefined, verifiedBy: reviewerId, verifiedAt: new Date() } } },
+        { new: true }
+    );
     if (!profile) throw ApiError.notFound('Student not found');
     return profile;
 }
