@@ -5,9 +5,7 @@ export async function getDashboard() {
     return data;
 }
 
-export const listCompanies = (query) => {
-    api.get('/company', query);
-}
+export const listCompanies = (query) => api.get('/company', query);
 
 export async function reviewCompany(id, status, note) {
     const body = { status };
