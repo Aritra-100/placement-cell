@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createJob, updateJob } from './recruitersApi';
 import { getJob } from '../jobs/jobsApi';
-import { JOB_TYPE_LABELS } from '../jobs/jobHelpers';
+import { JOB_TYPE_LABELS, PERK_SUGGESTIONS, WORK_MODE_LABELS } from '../jobs/jobHelpers';
 import { DEPARTMENTS, PROGRAMS } from '../students/studentConstants';
-import { errorStyle, readFormError } from '../auth/formHelpers';
+import { errorStyle, readFormError } from '../auth/fromHelpers';
 
 const EMPTY = {
   title: '', description: '', location: '', jobType: 'full_time',
   ctcLpa: '', stipendMonthly: '', openings: '1', deadline: '',
   departments: [], programs: [], batches: '', minCgpa: '', maxBacklogs: '',
+  workMode: 'onsite', durationMonths: '', skills: '', perks: [], rounds: '',
 };
 
 // <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in local time
@@ -45,6 +46,8 @@ export default function JobFormPage() {
           departments: e.departments || [], programs: e.programs || [],
           batches: (e.batches || []).join(', '),
           minCgpa: e.minCgpa || '', maxBacklogs: e.maxActiveBacklogs ?? '',
+          workMode: job.workMode || 'onsite', durationMonths: job.durationMonths ?? '',
+          skills: (job.skills || []).join(', '), perks: job.perks || [], rounds: (job.rounds || []).join('\n'),
         });
         setLoading(false);
       })
@@ -86,6 +89,11 @@ export default function JobFormPage() {
       stipendMonthly: num(form.stipendMonthly),
       minCgpa: num(form.minCgpa),
       maxBacklogs: num(form.maxBacklogs),
+      workMode: form.workMode,
+      durationMonths: num(form.durationMonths),
+      skills: form.skills.split(',').map((x) => x.trim()).filter(Boolean),
+      perks: form.perks,
+      rounds: form.rounds.split('\n').map((x) => x.trim()).filter(Boolean),
     };
     if (form.location.trim()) body.location = form.location.trim();
     Object.keys(body).forEach((k) => body[k] === undefined && delete body[k]);
@@ -114,9 +122,9 @@ export default function JobFormPage() {
     </div>
   );
 
-  const checks = (name, label, options) => (
+  const checks = (name, label, options, hint = 'leave empty for all') => (
     <div className="mb-3">
-      <div className="form-label">{label} <small>(leave empty for all)</small></div>
+      <div className="form-label">{label} <small>({hint})</small></div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
         {options.map((o) => (
           <label key={o}>
@@ -150,11 +158,31 @@ export default function JobFormPage() {
           </select>
         </div>
 
-        {text('location', 'Location')}
+        {text('location', 'Location (city)')}
+
+        <div className="mb-3">
+          <label htmlFor="workMode" className="form-label">Work mode</label>
+          <select className="form-control" id="workMode" name="workMode" value={form.workMode} onChange={onChange}>
+            {Object.entries(WORK_MODE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+        {text('durationMonths', 'Duration in months (for internships)', 'number', { min: 1, max: 60 })}
         {text('ctcLpa', 'CTC (lakhs per year)', 'number', { min: 0, step: '0.1' })}
         {text('stipendMonthly', 'Stipend (Rs per month)', 'number', { min: 0 })}
         {text('openings', 'Number of openings', 'number', { min: 1 })}
         {text('deadline', 'Last date to apply *', 'datetime-local')}
+
+        <h5 style={{ marginTop: 24 }}>Skills, perks and process</h5>
+        {text('skills', 'Skills required (comma separated, e.g. React, Node.js, SQL)')}
+        {checks('perks', 'Perks and benefits', [...new Set([...PERK_SUGGESTIONS, ...form.perks])], 'tick what you offer')}
+        <div className="mb-3">
+          <label htmlFor="rounds" className="form-label">Selection process (one round per line, in order)</label>
+          <textarea
+            className="form-control" id="rounds" name="rounds" rows={4} style={{ width: '100%' }}
+            placeholder={'Online aptitude test\nTechnical interview\nHR interview'}
+            value={form.rounds} onChange={onChange}
+          />
+        </div>
 
         <h5 style={{ marginTop: 24 }}>Who can apply</h5>
         {checks('departments', 'Departments', DEPARTMENTS)}

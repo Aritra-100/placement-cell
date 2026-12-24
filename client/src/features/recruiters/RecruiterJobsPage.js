@@ -84,7 +84,7 @@ export default function RecruiterJobsPage() {
             <h4 style={{ margin: 0 }}>{job.title}</h4>
             <strong style={{ color: JOB_STATUS_COLORS[job.status] }}>{JOB_STATUS_LABELS[job.status]}</strong>
           </div>
-          <div style={{ opacity: 0.8 }}>{JOB_TYPE_LABELS[job.jobType]} | Deadline {formatDate(job.deadline)}</div>
+          <div style={{ opacity: 0.8 }}>{JOB_TYPE_LABELS[job.jobType]} | Deadline {formatDate(job.deadline)} | {job.applicantsCount ?? 0} applicant{job.applicantsCount === 1 ? '' : 's'}</div>
           {job.status === 'rejected' && job.reviewNote && (
             <p style={{ color: '#c0392b', marginBottom: 0 }}>Reason: {job.reviewNote}. Edit the job to submit it again.</p>
           )}
