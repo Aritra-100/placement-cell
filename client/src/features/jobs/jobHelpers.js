@@ -1,4 +1,4 @@
-// Small helpers shared by the jobs pages.
+
 export const JOB_TYPE_LABELS = {
   full_time: 'Full time',
   internship: 'Internship',
