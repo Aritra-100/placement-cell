@@ -1,81 +1,84 @@
-import { use, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { listOpenJobs } from "./jobsApi";
-import { JOB_TYPE_LABELS, cardStyle, companyName, daysLeft, formatDate, formatPay } from "./jobHelpers";
+import { useEffect, useState } from 'react';
+import { listOpenJobs } from './jobsApi';
+import JobCard from './JobCard';
+import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from './jobHelpers';
+
+function RadioGroup({ title, name, value, onChange, options }) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ fontWeight: 700, marginBottom: 6 }}>{title}</div>
+      {[['', 'All'], ...Object.entries(options)].map(([v, label]) => (
+        <label key={v || 'all'} style={{ display: 'block', cursor: 'pointer' }}>
+          <input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} /> {label}
+        </label>
+      ))}
+    </div>
+  );
+}
 
 export default function JobsListPage() {
-    const [search, setSearch] = useState('');
-    const [jobType, setJobType] = useState('');
-    const [page, setPage] = useState(1);
-    const [state, setState] = useState({ loading: true, error: '', jobs: [], meta: null });
+  const [search, setSearch] = useState('');
+  const [jobType, setJobType] = useState('');
+  const [workMode, setWorkMode] = useState('');
+  const [page, setPage] = useState(1);
+  const [state, setState] = useState({ loading: true, error: '', jobs: [], meta: null });
 
-    const [debounced, setDebounced] = useState('');
-    useEffect(() => {
-        const t = setTimeout(() => setDebounced(search.trim()), 400);
-        return () => clearTimeout(t);
-    }, [search]);
+  const [debounced, setDebounced] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(search.trim()), 400);
+    return () => clearTimeout(t);
+  }, [search]);
 
-    useEffect(() => {
-        setPage(1);
-    }, [debounced, jobType]);
+  useEffect(() => {
+    setPage(1);
+  }, [debounced, jobType, workMode]);
 
-    useEffect(() => {
-        let cancelled = false;
-        setState((s) => ({ ...s, loading: true, error: '' }));
-        listOpenJobs({ page, limit: 10, search: debounced, jobType }).then((res) => !cancelled && setState({ loading: false, error: '', jobs: res.data, meta: res.meta }))
-            .catch((err) =>
-                !cancelled && setState({ loading: false, error: err.message, jobs: [], meta: null }));
-        return () => { cancelled = true; };
-    }, [page, debounced, jobType]);
+  useEffect(() => {
+    let cancelled = false;
+    setState((s) => ({ ...s, loading: true, error: '' }));
+    listOpenJobs({ page, limit: 10, search: debounced, jobType, workMode })
+      .then((res) => !cancelled && setState({ loading: false, error: '', jobs: res.data, meta: res.meta }))
+      .catch((err) => !cancelled && setState({ loading: false, error: err.message, jobs: [], meta: null }));
+    return () => { cancelled = true; };
+  }, [page, debounced, jobType, workMode]);
 
-    const { loading, error, jobs, meta } = state;
+  const { loading, error, jobs, meta } = state;
 
-    return (
+  return (
     <div>
-      <h2>Open jobs</h2>
+      <h2>Jobs and internships</h2>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-        <input
-          type="search"
-          placeholder="Search by job title"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ flex: 1, minWidth: 200 }}
-        />
-        <select value={jobType} onChange={(e) => setJobType(e.target.value)}>
-          <option value="">All types</option>
-          {Object.entries(JOB_TYPE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
+      <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        
+        <aside style={{ width: 220, flexShrink: 0, background: '#fff', border: '1px solid #bfdbfe', borderRadius: 10, padding: 16 }}>
+          <input
+            type="search"
+            placeholder="Search by title"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ width: '100%', marginBottom: 16 }}
+          />
+          <RadioGroup title="Opportunity type" name="jobType" value={jobType} onChange={setJobType} options={JOB_TYPE_LABELS} />
+          <RadioGroup title="Work mode" name="workMode" value={workMode} onChange={setWorkMode} options={WORK_MODE_LABELS} />
+        </aside>
+
+        <section style={{ flex: 1, minWidth: 280 }}>
+          {meta && <p style={{ marginTop: 0 }}>{meta.total} opportunit{meta.total === 1 ? 'y' : 'ies'} found</p>}
+          {error && <p role="alert" style={{ color: '#c0392b' }}>{error}</p>}
+          {loading && <p>Loading...</p>}
+          {!loading && !error && jobs.length === 0 && <p>No open jobs match your filters right now.</p>}
+
+          {jobs.map((job) => <JobCard key={job.id} job={job} />)}
+
+          {meta && meta.totalPages > 1 && (
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+              <span>Page {meta.page} of {meta.totalPages}</span>
+              <button type="button" disabled={!meta.hasNext} onClick={() => setPage(page + 1)}>Next</button>
+            </div>
+          )}
+        </section>
       </div>
-
-      {error && <p role="alert" style={{ color: '#c0392b' }}>{error}</p>}
-      {loading && <p>Loading...</p>}
-      {!loading && !error && jobs.length === 0 && <p>No open jobs match your search right now.</p>}
-
-      {jobs.map((job) => (
-        <div key={job.id} style={cardStyle}>
-          <h4 style={{ margin: 0 }}>
-            <Link to={`/student/jobs/${job.id}`}>{job.title}</Link>
-          </h4>
-          <div style={{ opacity: 0.8 }}>{companyName(job)}{job.location ? ` - ${job.location}` : ''}</div>
-          <div style={{ marginTop: 8 }}>
-            {JOB_TYPE_LABELS[job.jobType]} | {formatPay(job)} | {job.openings} opening{job.openings === 1 ? '' : 's'}
-          </div>
-          <div style={{ marginTop: 4, fontSize: '0.9rem', opacity: 0.8 }}>
-            Apply by {formatDate(job.deadline)} ({daysLeft(job.deadline)} day{daysLeft(job.deadline) === 1 ? '' : 's'} left)
-          </div>
-        </div>
-      ))}
-
-      {meta && meta.totalPages > 1 && (
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-          <span>Page {meta.page} of {meta.totalPages}</span>
-          <button type="button" disabled={!meta.hasNext} onClick={() => setPage(page + 1)}>Next</button>
-        </div>
-      )}
     </div>
   );
 }
