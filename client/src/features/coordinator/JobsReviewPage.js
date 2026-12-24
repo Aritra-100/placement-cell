@@ -59,6 +59,10 @@ export default function JobsReviewPage() {
             <div style={{ opacity: 0.85 }}>{companyName(job)}{job.location ? ` - ${job.location}` : ''}</div>
             <div>{JOB_TYPE_LABELS[job.jobType]} | {formatPay(job)} | {job.openings} opening{job.openings === 1 ? '' : 's'} | Deadline {formatDate(job.deadline)}</div>
             <p style={{ whiteSpace: 'pre-wrap', margin: '8px 0' }}>{job.description}</p>
+            {job.skills?.length > 0 && <div>Skills: {job.skills.join(', ')}</div>}
+            {job.perks?.length > 0 && <div>Perks: {job.perks.join(', ')}</div>}
+            {job.rounds?.length > 0 && <div>Selection process: {job.rounds.join(' > ')}</div>}
+            <div>Work mode: {job.workMode || 'onsite'}{job.durationMonths ? ` | Duration: ${job.durationMonths} months` : ''}</div>
             <div style={{ fontSize: '0.9rem' }}>
               Departments: {e.departments?.length ? e.departments.join(', ') : 'All'} |
               Programs: {e.programs?.length ? e.programs.join(', ') : 'All'} |
