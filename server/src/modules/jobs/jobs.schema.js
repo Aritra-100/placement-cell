@@ -1,5 +1,5 @@
 import { DEPARTMENTS, PROGRAMS } from '../students/students.constants.js';
-import { JOB_TYPES, JOB_STATUS } from './jobs.constants.js';
+import { JOB_TYPES, JOB_STATUS, WORK_MODES } from './jobs.constants.js';
 
 export const idParamSchema = {
   id: { type: 'objectId', required: true },
@@ -13,6 +13,11 @@ const fields = {
   ctcLpa: { type: 'number', min: 0, max: 500 },
   stipendMonthly: { type: 'number', min: 0, max: 1000000 },
   openings: { type: 'number', integer: true, min: 1, max: 1000 },
+  workMode: { type: 'string', enum: WORK_MODES },
+  durationMonths: { type: 'number', integer: true, min: 1, max: 60 },
+  skills: { type: 'array', items: 'string', itemMaxLength: 40, maxItems: 20 },
+  perks: { type: 'array', items: 'string', itemMaxLength: 60, maxItems: 12 },
+  rounds: { type: 'array', items: 'string', itemMaxLength: 100, maxItems: 10 },
   deadline: { type: 'date' },
   departments: { type: 'array', items: 'string', itemEnum: DEPARTMENTS, maxItems: 10 },
   programs: { type: 'array', items: 'string', itemEnum: PROGRAMS, maxItems: 10 },
@@ -39,6 +44,7 @@ const paging = {
 export const listOpenSchema = {
   ...paging,
   jobType: { type: 'string', enum: JOB_TYPES },
+  workMode: { type: 'string', enum: WORK_MODES },
   search: { type: 'string', maxLength: 100 },
 };
 

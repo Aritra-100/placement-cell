@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { DEPARTMENTS, PROGRAMS } from '../students/students.constants.js';
-import { JOB_TYPES, JOB_STATUS } from './jobs.constants.js';
+import { JOB_TYPES, JOB_STATUS, WORK_MODES } from './jobs.constants.js';
 
 const jobSchema = new mongoose.Schema(
   {
@@ -14,6 +14,13 @@ const jobSchema = new mongoose.Schema(
     ctcLpa: { type: Number, min: 0, max: 500 },
     stipendMonthly: { type: Number, min: 0, max: 1000000 },
     openings: { type: Number, default: 1, min: 1, max: 1000 },
+
+    // shown on the job card and detail page
+    workMode: { type: String, enum: WORK_MODES, default: 'onsite' },
+    durationMonths: { type: Number, min: 1, max: 60 },
+    skills: { type: [{ type: String, trim: true, maxlength: 40 }], default: [] },
+    perks: { type: [{ type: String, trim: true, maxlength: 60 }], default: [] },
+    rounds: { type: [{ type: String, trim: true, maxlength: 100 }], default: [] }, // selection process, in order
     deadline: { type: Date, required: true },
 
     eligibility: {

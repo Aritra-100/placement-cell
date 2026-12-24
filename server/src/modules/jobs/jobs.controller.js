@@ -25,7 +25,7 @@ export const listAll = asyncHandler(async (req, res) => {
 });
 
 export const listOpen = asyncHandler(async (req, res) => {
-  res.json(await service.listOpen(req.valid.query));
+  res.json(await service.listOpen(req.valid.query, req.user));
 });
 
 export const getOne = asyncHandler(async (req, res) => {

@@ -1,6 +1,7 @@
 import { ApiError } from '../../utils/APIError.js';
 import { parsePagination, paginated } from '../../utils/pagination.js';
 import { Recruiter } from '../recruiters/recruiters.model.js';
+import { Application } from '../applications/applications.model.js';
 import { Job } from './jobs.model.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -37,13 +38,34 @@ async function findOwnJob(companyId, id) {
     return job;
 }
 
-async function list(filter, query, sort) {
+// Adds "how many applied" (and, for a student, "did I apply") to each job, as plain objects.
+async function attachStats(items, user) {
+  const ids = items.map((j) => j._id);
+  const isStudent = user?.role === 'student';
+  const [counts, mine] = await Promise.all([
+    Application.aggregate([
+      { $match: { jobId: { $in: ids }, status: { $ne: 'withdrawn' } } },
+      { $group: { _id: '$jobId', count: { $sum: 1 } } },
+    ]),
+    isStudent ? Application.find({ jobId: { $in: ids }, studentId: user.id }).select('jobId').lean() : [],
+  ]);
+  const byJob = new Map(counts.map((c) => [String(c._id), c.count]));
+  const appliedSet = new Set(mine.map((a) => String(a.jobId)));
+  return items.map((j) => {
+    const json = j.toJSON();
+    json.applicantsCount = byJob.get(String(j._id)) || 0;
+    if (isStudent) json.appliedByMe = appliedSet.has(String(j._id));
+    return json;
+  });
+}
+
+async function list(filter, query, sort, user) {
     const { page, limit, skip } = parsePagination(query);
     const [items, total] = await Promise.all([
         withCompany(Job.find(filter).sort(sort).skip(skip).limit(limit)),
         Job.countDocuments(filter),
     ]);
-    return paginated(items, total, { page, limit });
+    return paginated(await attachStats(items, user), total, { page, limit });
 }
 
 
@@ -124,11 +146,12 @@ export async function setApproval(id, reviewerId, { status, note }) {
     return job;
 }
 
-export function listOpen(query) {
+export function listOpen(query, user) {
     const filter = { status: 'approved', deadline: { $gt: new Date() } };
     if (query.jobType) filter.jobType = query.jobType;
+    if (query.workMode) filter.workMode = query.workMode;
     if (query.search) filter.title = new RegExp(escapeRegex(query.search), 'i');
-    return list(filter, query, { deadline: 1, _id: 1 }); // closing soonest first
+    return list(filter, query, { deadline: 1, _id: 1 }, user); // closing soonest first
 }
 
 
@@ -145,5 +168,6 @@ export async function getJob(id, user) {
     } else if (user.role === 'student') {
         if (job.status !== 'approved' || job.deadline <= new Date()) throw ApiError.notFound('Job not found');
     }
-    return job; 
+    const [withStats] = await attachStats([job], user);
+    return withStats;
 }
