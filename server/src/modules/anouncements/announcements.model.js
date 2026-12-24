@@ -10,7 +10,7 @@ const announcementSchema = new mongoose.Schema(
         audience: { type: String, enum: AUDIENCES, default: 'all' },
         departments: { type: [{ type: String, enum: DEPARTMENTS }], default: [] },
         programs: { type: [{ type: String, enum: PROGRAMS }], default: [] },
-        batches: { type: [Number], default: false },
+        batches: { type: [Number], default: [] },
         publishedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', requires: true },
         publishedAt: { type: Date, default: Date.now },
         expiresAt: { type: Date },

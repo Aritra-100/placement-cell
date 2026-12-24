@@ -1,5 +1,7 @@
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import * as service from './students.service.js';
+import { notify } from '../notifications/notifications.service.js';
+import { recordAudit } from '../audit/audit.service.js';
 
 function sendResume(res, next, { filePath, mime, name }) {
     res.type(mime);
@@ -54,5 +56,19 @@ export const setPlacementStatus = asyncHandler(async (req, res) => {
 
 export const setVerification = asyncHandler(async (req, res) => {
     const profile = await service.setVerification(req.valid.params.id, req.user.id, req.valid.body);
+    await recordAudit(req, {
+        action: `student.${profile.verification.status}`,
+        entityType: 'StudentProfile',
+        entityId: profile.id,
+        summary: `Student profile ${profile.studentId} ${profile.verification.status}`,
+        meta: { remarks: profile.verification.remarks },
+    });
+    await notify(profile.userId, {
+        type: 'general',
+        title: profile.verification.status === 'verified' ? 'Your profile was verified' : 'Your profile was rejected',
+        message: profile.verification.status === 'verified'
+            ? 'The placement cell verified your details.'
+            : `Reason: ${profile.verification.remarks}. Update your profile to be verified again.`,
+    });
     res.json({ data: { profile } });
 });

@@ -19,6 +19,17 @@ import StudentsListPage from '../features/coordinator/StudentsListPage';
 import StudentDetailPage from '../features/coordinator/StudentDetailPage';
 import CompaniesReviewPage from '../features/coordinator/CompaniesReviewPage';
 import JobsReviewPage from '../features/coordinator/JobsReviewPage';
+import CoordinatorApplicationsPage from '../features/coordinator/ApplicationsPage';
+import UsersPage from '../features/coordinator/UsersPage';
+import AnnouncementsPage from '../features/announcements/AnnouncementsPage';
+import AnnouncementFormPage from '../features/announcements/AnnouncementFormPage';
+import NotificationsPage from '../features/notifications/NotificationsPage';
+import InterviewsPage from '../features/interviews/InterviewsPage';
+import ScheduleInterviewPage from '../features/interviews/ScheduleInterviewPage';
+import AnalyticsPage from '../features/analytics/AnalyticsPage';
+import AuditLogPage from '../features/audit/AuditLogPage';
+import ReportBugPage from '../features/bugs/ReportBugPage';
+import BugsAdminPage from '../features/bugs/BugsAdminPage';
 
 export default function AppRoutes() {
   return (
@@ -34,6 +45,31 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardHome />} />
+
+          {/* every logged-in role */}
+          <Route path="/announcements" element={<AnnouncementsPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/bugs" element={<ReportBugPage />} />
+
+          {/* student, recruiter, coordinator */}
+          <Route element={<ProtectedRoute roles={['student', 'recruiter', 'coordinator']} />}>
+            <Route path="/interviews" element={<InterviewsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['recruiter', 'coordinator']} />}>
+            <Route path="/interviews/new" element={<ScheduleInterviewPage />} />
+            <Route path="/interviews/:id/edit" element={<ScheduleInterviewPage />} />
+          </Route>
+
+          {/* coordinator and dev */}
+          <Route element={<ProtectedRoute roles={['coordinator', 'dev']} />}>
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/audit" element={<AuditLogPage />} />
+          </Route>
+
+          {/* dev only */}
+          <Route element={<ProtectedRoute roles={['dev']} />}>
+            <Route path="/dev/bugs" element={<BugsAdminPage />} />
+          </Route>
 
           {/* student only */}
           <Route element={<ProtectedRoute roles={['student']} />}>
@@ -58,6 +94,11 @@ export default function AppRoutes() {
             <Route path="/coordinator/students/:id" element={<StudentDetailPage />} />
             <Route path="/coordinator/companies" element={<CompaniesReviewPage />} />
             <Route path="/coordinator/jobs" element={<JobsReviewPage />} />
+            <Route path="/coordinator/jobs/:id/applicants" element={<ApplicantsPage />} />
+            <Route path="/coordinator/applications" element={<CoordinatorApplicationsPage />} />
+            <Route path="/coordinator/users" element={<UsersPage />} />
+            <Route path="/coordinator/announcements/new" element={<AnnouncementFormPage />} />
+            <Route path="/coordinator/announcements/:id/edit" element={<AnnouncementFormPage />} />
           </Route>
         </Route>
       </Route>
