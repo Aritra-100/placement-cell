@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createAnnouncement, getAnnouncement, updateAnnouncement } from './announcementsApi';
 import { CATEGORIES } from './AnnouncementsPage';
 import { DEPARTMENTS, PROGRAMS } from '../students/studentConstants';
-import { errorStyle, readFormError } from '../auth/fromHelpers';
+import { errorStyle, readFormError } from '../auth/formHelpers';
 import { toLocalInput } from '../common/format';
 
 const EMPTY = { title: '', body: '', category: 'general', audience: 'all', departments: [], programs: [], batches: '', expiresAt: '' };

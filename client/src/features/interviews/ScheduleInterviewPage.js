@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { createInterview, getInterview, updateInterview } from './interviewsApi';
-import { errorStyle, readFormError } from '../auth/fromHelpers';
+import { errorStyle, readFormError } from '../auth/formHelpers';
 import { toLocalInput } from '../common/format';
 
 const EMPTY = { round: '1', scheduledAt: '', durationMin: '60', mode: 'online', meetingLink: '', location: '' };
