@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { listAllJobs, reviewJob } from './coordinatorApi';
 import ReviewBox from './ReviewBox';
 import Pager from './Pager';
@@ -72,6 +73,11 @@ export default function JobsReviewPage() {
             </div>
             {job.status === 'rejected' && job.reviewNote && <p style={{ color: '#c0392b', marginBottom: 0 }}>Reason: {job.reviewNote}</p>}
             {job.status === 'pending' && <ReviewBox onDecide={(s, n) => decide(job, s, n)} />}
+            {['approved', 'closed'].includes(job.status) && (
+              <div style={{ marginTop: 10 }}>
+                <Link to={`/coordinator/jobs/${job.id}/applicants`} role="button" className="btn-solid">View applicants</Link>
+              </div>
+            )}
           </div>
         );
       })}

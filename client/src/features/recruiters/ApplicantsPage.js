@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { listApplicants, setApplicationStatus } from './recruitersApi';
 import { STATUS_LABELS, statusBadgeStyle } from '../applications/applicationHelpers';
 import { cardStyle, formatDate } from '../jobs/jobHelpers';
+import { useAuth } from '../auth/AuthContext';
 
-// what a recruiter may do next; 
+// what a recruiter may do next
 const NEXT = {
   applied: ['under_review', 'shortlisted', 'rejected'],
   under_review: ['shortlisted', 'rejected'],
@@ -22,6 +23,8 @@ const ACTION_LABELS = {
 
 export default function ApplicantsPage() {
   const { id: jobId } = useParams();
+  const { user } = useAuth();
+  const backTo = user.role === 'coordinator' ? '/coordinator/jobs' : '/recruiter/jobs';
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ loading: true, error: '', items: [], meta: null });
@@ -57,7 +60,7 @@ export default function ApplicantsPage() {
 
   return (
     <div>
-      <Link to="/recruiter/jobs">&larr; Back to my jobs</Link>
+      <Link to={backTo}>&larr; Back to jobs</Link>
       <h2 style={{ marginTop: 12 }}>Applicants</h2>
 
       <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} style={{ marginBottom: 16 }}>
@@ -90,6 +93,9 @@ export default function ApplicantsPage() {
 
             {NEXT[app.status]?.length > 0 && (
               <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                {app.status === 'shortlisted' && (
+                  <Link to={`/interviews/new?applicationId=${app.id}`} role="button" className="btn-solid">Schedule interview</Link>
+                )}
                 {NEXT[app.status].map((next) => (
                   <button key={next} type="button" disabled={busyId === app.id} onClick={() => change(app, next)}>
                     {ACTION_LABELS[next]}
