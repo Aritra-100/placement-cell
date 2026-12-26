@@ -3,6 +3,8 @@ import { getUnreadCount } from "./notificationsApi";
 
 const EVENT = 'notifications:changed';
 
+export const announceNotificationChange = () => window.dispatchEvent(new Event(EVENT));
+
 export default function useUnreadCount() {
     const [count, setCount] = useState(0);
 

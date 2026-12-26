@@ -1,5 +1,5 @@
-import { asyncHandler } from "../../utils/asyncHandler";
-import { recordAudit } from '../audit/audit.service';
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { recordAudit } from '../audit/audit.service.js';
 import * as service from './users.service.js';
 
 export const create = asyncHandler(async (req, res) => {

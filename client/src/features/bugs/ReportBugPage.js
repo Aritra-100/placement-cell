@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listMyBugs, reportBug } from './bugsApi';
 import { BUG_CATEGORIES, BUG_SEVERITY, SEVERITY_COLORS, pretty } from './bugConstants';
-import { errorStyle, readFormError } from '../auth/fromHelpers';
+import { errorStyle, readFormError } from '../auth/formHelpers';
 import Pager from '../coordinator/Pager';
 import { cardStyle } from '../jobs/jobHelpers';
 import { formatDateTime } from '../common/format';
