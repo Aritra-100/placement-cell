@@ -13,7 +13,6 @@ const EMPTY = {
   workMode: 'onsite', durationMonths: '', skills: '', perks: [], rounds: '',
 };
 
-// <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in local time
 function toLocalInput(value) {
   const d = new Date(value);
   const pad = (n) => String(n).padStart(2, '0');
