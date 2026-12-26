@@ -1,19 +1,21 @@
 import { api } from '../../lib/api';
 
 export async function getDashboard() {
-    const { data } = await api.get('/admin/dashboard');
-    return data;
+  const { data } = await api.get('/admin/dashboard');
+  return data;
 }
 
-export const listCompanies = (query) => api.get('/company', query);
+// company
+export const listCompanies = (query) => api.get('/company', query); // { data, meta }
 
 export async function reviewCompany(id, status, note) {
-    const body = { status };
-    if (note && note.trim()) body.note = note.trim();
-    const {data} = await api.patch(`/company/${id}/approval`, body);
-    return data.company;
+  const body = { status };
+  if (note && note.trim()) body.note = note.trim();
+  const { data } = await api.patch(`/company/${id}/approval`, body);
+  return data.company;
 }
 
+// jobs
 export const listAllJobs = (query) => api.get('/jobs', query);
 
 export async function reviewJob(id, status, note) {
@@ -23,6 +25,7 @@ export async function reviewJob(id, status, note) {
   return data.job;
 }
 
+// students
 export const listStudents = (query) => api.get('/students', query);
 
 export async function getStudent(id) {
