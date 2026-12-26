@@ -22,20 +22,15 @@ const safeName = (name) => path.basename(name).replace(/[^\w.\- ]/g, '_').slice(
 
 export const getMyProfile = (userId) => StudentProfile.findOne({ userId });
 
-export const MIN_CGPA = 5.0; // Student with no CGPA or CGPA<5 is inelligible
+export const MIN_CGPA = 5.0;
+// A student with no CGPA, or a CGPA below 5.0, is ineligible.
 export const isEligible = (cgpa) => typeof cgpa === 'number' && !Number.isNaN(cgpa) && cgpa >= MIN_CGPA;
 
 export async function saveProfile(userId, data) {
     const existing = await StudentProfile.findOne({ userId });
     const update = { ...data };
 
-    if (existing && existing.verification.status === 'verified') {
-        const changed = ['studentId', 'cgpa', 'backlogs', 'department', 'program', 'batch'].some(
-            (k) => data[k] !== undefined && String(data[k]).toUpperCase() !== String(existing[k]).toUpperCase()
-        );
-    if (changed) update.verification = { status: 'pending' };
-  }
-
+    // Eligibility follows the CGPA. A placed student is never changed.
     if (!existing || existing.placementStatus !== 'placed') {
         const cgpa = data.cgpa !== undefined ? data.cgpa : existing?.cgpa;
         update.placementStatus = isEligible(cgpa) ? 'not_placed' : 'ineligible';
@@ -132,6 +127,7 @@ export async function setPlacementStatus(id, { placementStatus }) {
 
     const eligible = isEligible(profile.cgpa);
     if (!eligible) {
+        // keep the stored status in line with the CGPA rule
         if (profile.placementStatus !== 'ineligible') {
             profile.placementStatus = 'ineligible';
             await profile.save();
@@ -148,11 +144,17 @@ export async function setPlacementStatus(id, { placementStatus }) {
 }
 
 
+// Coordinator checks the student's details and marks the profile verified or rejected.
 export async function setVerification(id, reviewerId, { status, remarks }) {
     if (status === 'rejected' && !remarks) {
         throw ApiError.validation('Validation failed', {
             details: [{ field: 'remarks', message: 'remarks are required when rejecting a profile' }],
         });
+    }
+    const current = await StudentProfile.findById(id);
+    if (!current) throw ApiError.notFound('Student not found');
+    if (current.verification?.status === 'verified') {
+        throw ApiError.conflict('This student is already verified.');
     }
     const profile = await StudentProfile.findByIdAndUpdate(
         id,

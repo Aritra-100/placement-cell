@@ -97,23 +97,40 @@ export default function StudentDetailPage() {
           {v.verifiedAt ? ` on ${formatDate(v.verifiedAt)}` : ''}
         </p>
         {v.remarks && <p style={{ margin: '4px 0 0' }}>Remarks: {v.remarks}</p>}
-        <p style={{ fontSize: '0.85rem', opacity: 0.8 }}>
-          Check the details and the resume, then verify or reject. If a verified student changes their CGPA, backlogs, roll number, department, program or batch, the profile goes back to pending.
-        </p>
-        <ReviewBox
-          onDecide={onVerify}
-          approveStatus="verified"
-          approveLabel="Verify profile"
-          rejectLabel="Reject profile"
-          noteLabel="Remarks (required when rejecting)"
-        />
+        {v.status !== 'verified' && (
+          <>
+            <p style={{ fontSize: '0.85rem', opacity: 0.8 }}>Check the details and the resume, then verify or reject.</p>
+            <ReviewBox
+              onDecide={onVerify}
+              approveStatus="verified"
+              approveLabel="Verify profile"
+              rejectLabel="Reject profile"
+              noteLabel="Remarks (required when rejecting)"
+            />
+          </>
+        )}
       </div>
 
       <div style={cardStyle}>
         <h5 style={{ marginTop: 0 }}>Placement status</h5>
-        <select value={profile.placementStatus} disabled={busy} onChange={(e) => onPlacement(e.target.value)}>
-          {Object.entries(PLACEMENT_LABELS).map(([val, label]) => <option key={val} value={val}>{label}</option>)}
-        </select>
+        {(() => {
+          const cgpa = profile.cgpa;
+          const noCgpa = cgpa === undefined || cgpa === null || Number.isNaN(Number(cgpa));
+          const lowCgpa = noCgpa || Number(cgpa) < 5.0;
+          const placed = profile.placementStatus === 'placed';
+          if (placed) {
+            return <p style={{ margin: 0 }}><strong>Placed.</strong> The status of a placed student cannot be changed.</p>;
+          }
+          if (lowCgpa || profile.placementStatus === 'ineligible') {
+            return <p style={{ margin: 0 }}><strong>Ineligible.</strong> CGPA is missing or below 5.0.</p>;
+          }
+          return (
+            <select value={profile.placementStatus} disabled={busy} onChange={(e) => onPlacement(e.target.value)}>
+              <option value="not_placed">Not placed</option>
+              <option value="placed">Placed</option>
+            </select>
+          );
+        })()}
       </div>
     </div>
   );
