@@ -22,17 +22,24 @@ const safeName = (name) => path.basename(name).replace(/[^\w.\- ]/g, '_').slice(
 
 export const getMyProfile = (userId) => StudentProfile.findOne({ userId });
 
+export const MIN_CGPA = 5.0; // Student with no CGPA or CGPA<5 is inelligible
+export const isEligible = (cgpa) => typeof cgpa === 'number' && !Number.isNaN(cgpa) && cgpa >= MIN_CGPA;
+
 export async function saveProfile(userId, data) {
     const existing = await StudentProfile.findOne({ userId });
     const update = { ...data };
 
-    // Changing verified details means the coordinator must verify again
     if (existing && existing.verification.status === 'verified') {
         const changed = ['studentId', 'cgpa', 'backlogs', 'department', 'program', 'batch'].some(
             (k) => data[k] !== undefined && String(data[k]).toUpperCase() !== String(existing[k]).toUpperCase()
         );
     if (changed) update.verification = { status: 'pending' };
   }
+
+    if (!existing || existing.placementStatus !== 'placed') {
+        const cgpa = data.cgpa !== undefined ? data.cgpa : existing?.cgpa;
+        update.placementStatus = isEligible(cgpa) ? 'not_placed' : 'ineligible';
+    }
 
     try {
         return await StudentProfile.findOneAndUpdate(
@@ -116,13 +123,31 @@ export async function getStudent(id) {
 }
 
 export async function setPlacementStatus(id, { placementStatus }) {
-    const profile = await StudentProfile.findByIdAndUpdate(id, { $set: { placementStatus } }, { new: true });
+    const profile = await StudentProfile.findById(id);
     if (!profile) throw ApiError.notFound('Student not found');
+
+    if (profile.placementStatus === 'placed') {
+        throw ApiError.conflict('This student is already placed. The status cannot be changed.');
+    }
+
+    const eligible = isEligible(profile.cgpa);
+    if (!eligible) {
+        if (profile.placementStatus !== 'ineligible') {
+            profile.placementStatus = 'ineligible';
+            await profile.save();
+        }
+        throw ApiError.conflict(`This student is ineligible (CGPA missing or below ${MIN_CGPA.toFixed(1)}).`);
+    }
+    if (placementStatus === 'ineligible') {
+        throw ApiError.conflict(`Eligibility is decided by CGPA. This student has a CGPA of ${profile.cgpa}, so they are eligible.`);
+    }
+
+    profile.placementStatus = placementStatus;
+    await profile.save();
     return profile;
 }
 
 
-// Coordinator checks the student's details and marks the profile verified or rejected.
 export async function setVerification(id, reviewerId, { status, remarks }) {
     if (status === 'rejected' && !remarks) {
         throw ApiError.validation('Validation failed', {
